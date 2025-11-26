@@ -1,18 +1,21 @@
 import { Controller, Get, Post, Put, Delete, Body, UseGuards, Req } from "@nestjs/common"
 import { UsersService } from "./users.service"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
-import type { UpdateUserDto } from "./dto/update-user.dto"
-import type { CreateDatosFisicosDto } from "./dto/create-datos-fisicos.dto"
-import type { UpdateDatosFisicosDto } from "./dto/update-datos-fisicos.dto"
+import { UpdateUserDto } from "./dto/update-user.dto"
+import { CreateDatosFisicosDto } from "./dto/create-datos-fisicos.dto"
+import { UpdateDatosFisicosDto } from "./dto/update-datos-fisicos.dto"
+import { DatosFisicosService } from "./services/datos-fisicos.service"
 
 @Controller("users")
 @UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(
+    private usersService: UsersService,
+    private datosFisicosService: DatosFisicosService
+  ) {}
 
   @Get("profile")
   async getProfile(@Req() req) {
-      console.log("REQ:", req);
     return this.usersService.getCompleteProfile(req.user.sub)
   }
 
@@ -23,7 +26,7 @@ export class UsersController {
 
   @Post("datos-fisicos")
   async createDatosFisicos(@Req() req, @Body() createDatosFisicosDto: CreateDatosFisicosDto) {
-    return this.usersService.createDatosFisicos(req.user.sub, createDatosFisicosDto)
+    return this.datosFisicosService.createDatosFisicos(req.user.sub, createDatosFisicosDto)
   }
 
   @Get("datos-fisicos")
@@ -39,6 +42,12 @@ export class UsersController {
   @Delete("profile")
   async deleteProfile(@Req() req) {
     return this.usersService.deleteUser(req.user.sub)
+  }
+
+  @Get("datos-fisicos/imc")
+  async getIMC(@Req() req) {
+    const imc = await this.datosFisicosService.calcularIMC(req.user.sub)
+    return { imc }
   }
 
   @Get("test")

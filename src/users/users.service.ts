@@ -1,15 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
-import  { Repository } from "typeorm"
-import  { Usuario } from "../entities/usuario.entity"
-import  { DatosFisicos } from "../entities/datos-fisicos.entity"
-import  { UpdateUserDto } from "./dto/update-user.dto"
-import  { CreateDatosFisicosDto } from "./dto/create-datos-fisicos.dto"
-import  { UpdateDatosFisicosDto } from "./dto/update-datos-fisicos.dto"
+import { Repository } from "typeorm"
+import { Usuario } from "../entities/usuario.entity"
+import { DatosFisicos } from "../entities/datos-fisicos.entity"
+import { UpdateUserDto } from "./dto/update-user.dto"
+import { UpdateDatosFisicosDto } from "./dto/update-datos-fisicos.dto"
 
 @Injectable()
 export class UsersService {
-
   constructor(
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
@@ -32,9 +30,7 @@ export class UsersService {
 
   async updateUser(id: number, updateUserDto: UpdateUserDto) {
     const user = await this.findUserById(id)
-
     Object.assign(user, updateUserDto)
-
     const updatedUser = await this.usuarioRepository.save(user)
     const { password: _, ...userWithoutPassword } = updatedUser
 
@@ -44,35 +40,7 @@ export class UsersService {
     }
   }
 
-  async createDatosFisicos(userId: number, createDatosFisicosDto: CreateDatosFisicosDto) {
-
-    const user = await this.findUserById(userId)
-
-
-    const existingData = await this.datosFisicosRepository.findOne({
-      where: { usuarioId: userId },
-    })
-
-    if (existingData) {
-      throw new BadRequestException("Los datos físicos ya existen para este usuario")
-    }
-
-    const datosFisicos = this.datosFisicosRepository.create({
-      ...createDatosFisicosDto,
-      usuarioId: userId,
-    })
-
-    const savedData = await this.datosFisicosRepository.save(datosFisicos)
-
-    return {
-      message: "Datos físicos creados exitosamente",
-      datosFisicos: savedData,
-    }
-  }
-
   async updateDatosFisicos(userId: number, updateDatosFisicosDto: UpdateDatosFisicosDto) {
-
-
     await this.findUserById(userId)
 
     const datosFisicos = await this.datosFisicosRepository.findOne({
@@ -83,9 +51,7 @@ export class UsersService {
       throw new NotFoundException("Datos físicos no encontrados para este usuario")
     }
 
-
     Object.assign(datosFisicos, updateDatosFisicosDto)
-
     const updatedData = await this.datosFisicosRepository.save(datosFisicos)
 
     return {
@@ -95,8 +61,6 @@ export class UsersService {
   }
 
   async getDatosFisicos(userId: number) {
-
-
     await this.findUserById(userId)
 
     const datosFisicos = await this.datosFisicosRepository.findOne({
@@ -125,7 +89,6 @@ export class UsersService {
 
   async deleteUser(id: number) {
     const user = await this.findUserById(id)
-
     await this.usuarioRepository.remove(user)
 
     return {
