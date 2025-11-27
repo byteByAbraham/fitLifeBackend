@@ -1,13 +1,15 @@
 import { Injectable, Logger } from "@nestjs/common"
 import  { ConfigService } from "@nestjs/config"
-import * as nodemailer from "nodemailer"
+// import * as nodemailer from "nodemailer" // COMENTADO TEMPORALMENTE
 
 @Injectable()
 export class EmailService {
-  private transporter: nodemailer.Transporter
+  // private transporter: nodemailer.Transporter // COMENTADO TEMPORALMENTE
   private readonly logger = new Logger(EmailService.name)
 
   constructor(private configService: ConfigService) {
+    // COMENTADO TEMPORALMENTE - Servicio de email desactivado
+    /*
     this.transporter = nodemailer.createTransport({
       host: this.configService.get("SMTP_HOST"),
       port: this.configService.get("SMTP_PORT"),
@@ -17,9 +19,22 @@ export class EmailService {
         pass: this.configService.get("SMTP_PASS"),
       },
     })
+    */
   }
 
   async sendVerificationEmail(email: string, name: string, token: string) {
+    // TEMPORALMENTE DESACTIVADO - Solo log para pruebas
+    this.logger.log(`[SIMULADO] Email de verificación enviado a: ${email}`);
+    this.logger.log(`[SIMULADO] Token de verificación: ${token}`);
+    this.logger.log(`[SIMULADO] Usuario: ${name}`);
+    
+    return { 
+      message: 'Email simulado - servicio desactivado temporalmente',
+      email: email,
+      token: token
+    };
+
+    /* CÓDIGO ORIGINAL COMENTADO
     const frontendUrl = this.configService.get("FRONTEND_URL")
     const verificationUrl = `${frontendUrl}/verify-email?token=${token}`
 
@@ -41,9 +56,19 @@ export class EmailService {
       this.logger.error(`Failed to send verification email to ${email}`, error)
       throw error
     }
+    */
   }
 
   async sendWelcomeEmail(email: string, name: string) {
+    // TEMPORALMENTE DESACTIVADO - Solo log para pruebas
+    this.logger.log(`[SIMULADO] Email de bienvenida enviado a: ${email}`);
+    this.logger.log(`[SIMULADO] Usuario: ${name}`);
+    
+    return { 
+      message: 'Email de bienvenida simulado - servicio desactivado temporalmente'
+    };
+
+    /* CÓDIGO ORIGINAL COMENTADO
     const mailOptions = {
       from: {
         name: this.configService.get("FROM_NAME"),
@@ -62,8 +87,10 @@ export class EmailService {
       this.logger.error(`Failed to send welcome email to ${email}`, error)
       throw error
     }
+    */
   }
 
+  // MÉTODOS MANTENIDOS POR SI SE NECESITAN EN EL FUTURO
   private getVerificationEmailTemplate(name: string, verificationUrl: string): string {
     return `
       <!DOCTYPE html>

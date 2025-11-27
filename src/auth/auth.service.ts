@@ -70,7 +70,6 @@ export class AuthService {
 
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
-
     if (!isPasswordValid) {
       throw new UnauthorizedException("Credenciales inválidas")
     }
@@ -80,7 +79,9 @@ export class AuthService {
     }
 
     const payload = { sub: user.id, email: user.email }
-    const token = this.jwtService.sign(payload)
+    
+    // LÍNEA CORREGIDA - agregado expiresIn
+    const token = this.jwtService.sign(payload, { expiresIn: '24h' })
 
     const { password: _, ...userWithoutPassword } = user
 

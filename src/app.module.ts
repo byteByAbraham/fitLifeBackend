@@ -15,6 +15,8 @@ import { PlanNutricion } from "./entities/plan-nutricion.entity"
 import { NotificacionesModule } from './notificaciones/notificaciones.module';
 import { Notificacion } from "./entities/notificacion.entity"
 import { ScheduleModule } from "@nestjs/schedule"
+import { WearableModule } from './wearable/wearable.module';
+import { UserWearableToken } from "./entities/UserWearableToken"
 
 
 @Module({
@@ -31,9 +33,10 @@ import { ScheduleModule } from "@nestjs/schedule"
       username: process.env.DB_USERNAME || "root",
       password: process.env.DB_PASSWORD || "",
       database: process.env.DB_NAME || "fitlife_db",
-      entities: [Usuario, VerificationToken, DatosFisicos, PlanEjercicio, PlanNutricion, Notificacion],
+      entities: [Usuario, VerificationToken, DatosFisicos, PlanEjercicio, PlanNutricion, Notificacion, UserWearableToken],
       synchronize: process.env.NODE_ENV !== "production",
       logging: process.env.NODE_ENV === "development",
+     
     }),
 
     AuthModule,
@@ -41,10 +44,9 @@ import { ScheduleModule } from "@nestjs/schedule"
     EmailModule,
     PlansModule,
     NotificacionesModule,
+    WearableModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}
-
-

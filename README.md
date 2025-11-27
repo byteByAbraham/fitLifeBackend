@@ -29,6 +29,7 @@
 
 ```bash
 $ npm install
+$ npm install @nestjs/axios
 ```
 
 ## Compile and run the project

@@ -8,7 +8,7 @@ import {
   OneToMany,
 } from "typeorm"
 import { DatosFisicos } from "./datos-fisicos.entity"
-
+import { UserWearableToken } from "./UserWearableToken"
 
 @Entity("usuarios")
 export class Usuario {
@@ -41,8 +41,11 @@ export class Usuario {
     (datosFisicos) => datosFisicos.usuario,
   )
   datosFisicos: DatosFisicos
-    planesEjercicio: any
-    planesNutricion: any
-    notificaciones: any
 
+  @OneToMany(() => UserWearableToken, wearableToken => wearableToken.usuario)
+  wearableTokens: UserWearableToken[]
+
+  planesEjercicio: any
+  planesNutricion: any
+  notificaciones: any
 }
