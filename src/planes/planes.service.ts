@@ -10,6 +10,17 @@ import { UpdatePlanEjercicioDto } from "./dto/update-plan-ejercicio.dto";
 import { CreatePlanNutricionDto } from "./dto/create-plan-nutricion.dto";
 import { UpdatePlanNutricionDto } from "./dto/update-plan-nutricion.dto";
 import { NotificacionesService } from "../notificaciones/notificaciones.service";
+import { 
+  KetoNutritionStrategy,
+  VeganaNutritionStrategy, 
+  BalanceadaNutritionStrategy
+} from "./strategies/nutrition-strategy.interface";
+import { 
+  ExercisePlanFactory,
+  MaratonPlanFactory,
+  MusculacionPlanFactory,
+  DefinicionPlanFactory
+} from "./factories/exercise-plan.factory";
 
 @Injectable()
 export class PlansService {
@@ -24,6 +35,66 @@ export class PlansService {
     private readonly datosFisicosRepo: Repository<DatosFisicos>,
     private readonly notificacionesService: NotificacionesService
   ) {}
+
+  async getUserPhysicalData(userId: number) {
+    const datos = await this.datosFisicosRepo.findOne({ 
+      where: { usuarioId: userId } 
+    });
+    if (!datos) {
+      throw new NotFoundException("Datos físicos no encontrados. Complete su perfil primero.");
+    }
+    return { 
+      message: "Datos físicos obtenidos como referencia", 
+      datosFisicos: datos 
+    };
+  }
+
+  // STRATEGY PATTERN para nutrición
+  private getNutritionStrategy(tipo: string) {
+    const strategies = {
+      'keto': new KetoNutritionStrategy(),
+      'vegana': new VeganaNutritionStrategy(),
+      'balanceada': new BalanceadaNutritionStrategy()
+    };
+    return strategies[tipo] || new BalanceadaNutritionStrategy();
+  }
+
+  // FACTORY METHOD para ejercicios
+  private getExerciseFactory(tipo: string) {
+    const factories = {
+      'maraton': new MaratonPlanFactory(),
+      'musculacion': new MusculacionPlanFactory(),
+      'definicion': new DefinicionPlanFactory()
+    };
+    return factories[tipo] || new MusculacionPlanFactory();
+  }
+
+  // MÉTODO NUEVO: Generar plan nutricional automático con Strategy
+  async generarPlanNutricionAutomatico(
+    userId: number, 
+    tipoDieta: string, 
+    objetivo: string
+  ) {
+    const datosFisicos = await this.getUserPhysicalData(userId);
+    const strategy = this.getNutritionStrategy(tipoDieta);
+    
+    const planDto = strategy.generarPlan(datosFisicos.datosFisicos, objetivo);
+    
+    return this.createPlanNutricion(userId, planDto);
+  }
+
+  // MÉTODO NUEVO: Generar plan ejercicio automático con Factory
+  async generarPlanEjercicioAutomatico(
+    userId: number, 
+    tipoPlan: string
+  ) {
+    const datosFisicos = await this.getUserPhysicalData(userId);
+    const factory = this.getExerciseFactory(tipoPlan);
+    
+    const planDto = factory.generarPlan(datosFisicos.datosFisicos);
+    
+    return this.createPlanEjercicio(userId, planDto);
+  }
 
   private async verifyUser(userId: number) {
     const user = await this.usuarioRepo.findOne({ where: { id: userId } });
@@ -113,11 +184,5 @@ export class PlansService {
     if (!plan) throw new NotFoundException("Plan de nutrición no encontrado");
     await this.planNutricionRepo.remove(plan);
     return { message: "Plan de nutrición eliminado exitosamente" };
-  }
-
-  async getUserPhysicalData(userId: number) {
-    const datos = await this.datosFisicosRepo.findOne({ where: { usuarioId: userId } });
-    if (!datos) throw new NotFoundException("Datos físicos no encontrados. Complete su perfil primero.");
-    return { message: "Datos físicos obtenidos como referencia", datosFisicos: datos };
   }
 }
